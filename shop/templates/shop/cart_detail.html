@@ -1,0 +1,32 @@
+{% extends 'shop/base.html' %}
+{% block content %}
+<h2>您的購物車</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>商品</th>
+            <th>數量</th>
+            <th>單價</th>
+            <th>小計</th>
+            <th>操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in cart %}
+        <tr>
+            <td>{{ item.product.name }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.price }}</td>
+            <td>${{ item.total_price }}</td>
+            <td><a href="{% url 'cart_remove' item.product.id %}" class="btn btn-danger btn-sm">移除</a></td>
+        </tr>
+        {% endfor %}
+        <tr class="fw-bold">
+            <td colspan="3">總計</td>
+            <td colspan="2">${{ cart.get_total_price }}</td>
+        </tr>
+    </tbody>
+</table>
+<a href="{% url 'product_list' %}" class="btn btn-secondary">繼續購物</a>
+<a href="{% url 'cart_clear' %}" class="btn btn-warning">清空購物車</a>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="row mt-5">
+    <div class="col-md-6">
+        <!-- 顯示商品圖片 -->
+        <img src="{{ product.image_url }}" class="img-fluid rounded shadow-sm" alt="{{ product.name }}">
+    </div>
+    <div class="col-md-6">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'product_list' %}">所有商品</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+            </ol>
+        </nav>
+        
+        <h1 class="display-5 fw-bold">{{ product.name }}</h1>
+        <h3 class="text-primary my-4">${{ product.price }}</h3>
+        
+        <div class="card bg-light mb-4">
+            <div class="card-body">
+                <h5 class="card-title">商品描述</h5>
+                <p class="card-text">{{ product.description }}</p>
+            </div>
+        </div>
+
+        <div class="d-grid gap-2 d-md-block">
+            <!-- 加入購物車按鈕 -->
+            <a href="{% url 'cart_add' product.id %}" class="btn btn-success btn-lg px-5">加入購物車</a>
+            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-lg">回首頁</a>
+        </div>
+    </div>
+</div>
+
+<hr class="my-5">
+
+<div class="row">
+    <div class="col-12">
+        <h4>購物須知</h4>
+        <ul>
+            <li>本站為 Django 實作練習網站。</li>
+            <li>結帳前請確認數量是否正確。</li>
+            <li>所有商品皆為虛擬測試資料。</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
