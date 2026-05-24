@@ -1,8 +1,17 @@
 {% extends 'shop/base.html' %}
+
 {% block content %}
-<h2>您的購物車</h2>
+<h2 class="mb-4">您的購物車</h2>
+
+<!-- 顯示折扣碼訊息 -->
+{% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+{% endif %}
+
 <table class="table">
-    <thead>
+    <thead class="table-light">
         <tr>
             <th>商品</th>
             <th>數量</th>
@@ -20,13 +29,67 @@
             <td>${{ item.total_price }}</td>
             <td><a href="{% url 'cart_remove' item.product.id %}" class="btn btn-danger btn-sm">移除</a></td>
         </tr>
-        {% endfor %}
-        <tr class="fw-bold">
-            <td colspan="3">總計</td>
-            <td colspan="2">${{ cart.get_total_price }}</td>
+        {% empty %}
+        <tr>
+            <td colspan="5 text-center">購物車是空的</td>
         </tr>
+        {% endfor %}
     </tbody>
 </table>
-<a href="{% url 'product_list' %}" class="btn btn-secondary">繼續購物</a>
-<a href="{% url 'cart_clear' %}" class="btn btn-warning">清空購物車</a>
+
+<div class="row mt-4">
+    <!-- 折扣碼輸入區 -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">使用折扣碼</h5>
+                <form action="{% url 'cart_apply_coupon' %}" method="post" class="d-flex gap-2">
+                    {% csrf_token %}
+                    <input type="text" name="coupon_code" class="form-control" placeholder="請輸入 SAVE20">
+                    <button type="submit" class="btn btn-dark">套用</button>
+                </form>
+                <small class="text-muted">提示：輸入 SAVE20 可享 8 折優惠</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- 費用明細區 -->
+    <div class="col-md-6">
+        <div class="card shadow-sm border-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>商品小計:</span>
+                    <span>${{ cart.get_subtotal_price }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2 text-danger">
+                    <span>折扣金 (SAVE20):</span>
+                    <span>- ${{ cart.get_discount }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>運費:</span>
+                    <span>
+                        {% if cart.get_shipping_fee == 0 %}
+                            <span class="badge bg-success">免運費</span>
+                        {% else %}
+                            ${{ cart.get_shipping_fee }}
+                        {% endif %}
+                    </span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fw-bold fs-4">
+                    <span>結帳總額:</span>
+                    <span class="text-primary">${{ cart.get_total_price }}</span>
+                </div>
+                {% if cart.get_subtotal_price < 1000 and cart.get_subtotal_price > 0 %}
+                <p class="text-muted small mt-2 text-end">再買 <span class="text-danger fw-bold">${{ cart.get_amount_to_free_shipping }}</span> 就可享免運！</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4 mb-5">
+    <a href="{% url 'product_list' %}" class="btn btn-secondary">繼續購物</a>
+    <a href="{% url 'cart_clear' %}" class="btn btn-warning">清空購物車</a>
+</div>
 {% endblock %}
